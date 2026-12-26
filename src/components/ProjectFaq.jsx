@@ -1,20 +1,22 @@
-import { whatsappUrl } from "../data/contact.js";
+import { whatsappLink } from "../data/contact.js";
+import Icon from "./ui/Icon.jsx";
 
 const questions = [
-  ["What affects the quote?", "The main factors are the features you need, the content or data you already have, and whether the project needs to connect to another system. Share your priorities and budget range if you have one. We can discuss what belongs in the first version."],
-  ["How long will it take?", "Timing depends on scope, how quickly content or data is ready, and how much review is needed. If you have an opening date, campaign, or other deadline, include it so we can discuss what’s realistic."],
-  ["Can you work with the tools we already use?", "Yes, when they support the changes or integration you need. Tell us which website, POS, spreadsheets, or other software you use today and what you want to keep."],
-  ["Do I need a finished plan before reaching out?", "A short description of your business, the problem, and the outcome you want is enough to start. If the project covers several services, choose the closest one or select “Help me scope it.”"],
-  ["What happens after I send my inquiry?", "We review your brief and follow up to confirm requirements, timing, and any open questions. That gives us what we need to discuss scope and prepare a quote."],
+  ["How much does a website cost?", "The quote depends on scope, the content you already have, and features such as booking, checkout, or integrations. Share your priorities and budget range if you have one so we can discuss a suitable first version."],
+  ["How long does development take?", "Timing depends on the scope, content and data readiness, and review rounds. If you have a specific date, include it in your inquiry so we can discuss what is feasible."],
+  ["Can you redesign an existing website?", "Yes. We can review the current site, identify what users need to do more easily, and plan updates to design, content, or functionality. Share the URL so we can understand the starting point."],
+  ["Can you integrate with existing systems?", "Where your tools support it, we can connect websites and business applications to existing systems. We review the available integrations and access requirements during discovery."],
+  ["Do you provide hosting and maintenance?", "We can discuss hosting, deployment, and ongoing maintenance during scoping. Responsibilities and support terms depend on the project agreement."],
+  ["What happens after I submit a project inquiry?", "We review your brief and follow up to clarify requirements, priorities, and timing. That conversation helps us define the scope and prepare a quote."],
 ];
 
 export default function ProjectFaq() {
   return (
-    <section className="wrap section faq faq-layout" aria-labelledby="project-faq">
+    <section className="wrap section faq" aria-labelledby="project-faq">
       <div>
-        <h2 id="project-faq">Before you get started</h2>
-        <p>What to expect when you’re planning a website, store, or business system.</p>
-        <a href={whatsappUrl}>Ask us on WhatsApp ↗</a>
+        <p className="eyebrow">FAQ</p>
+        <h2 id="project-faq">Before you get started.</h2>
+        <a className="text-link" href={whatsappLink("a question about a project")}>Ask us on WhatsApp <Icon name="up" size={15} /></a>
       </div>
       <div className="faq-questions">
         {questions.map(([question, answer]) => (

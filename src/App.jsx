@@ -1,69 +1,89 @@
-import { useEffect, useRef } from "react";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { Home, Services, Solutions, About } from "./pages/Marketing.jsx";
-import Quote from "./pages/Quote.jsx";
-import Work from "./pages/Work.jsx";
-import FooterContacts from "./components/FooterContacts.jsx";
+import { lazy, Suspense, useLayoutEffect, useRef } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
+import Home from "./pages/Home.jsx";
+import NotFound from "./pages/NotFound.jsx";
+import Header from "./components/layout/Header.jsx";
+import Footer from "./components/layout/Footer.jsx";
+import { getPageMeta } from "./data/metadata.js";
+import { whatsappLink } from "./data/contact.js";
+import { services } from "./data/services.js";
+import Icon from "./components/ui/Icon.jsx";
 
-const pages = [
-  ["/", "Home", Home],
-  ["/services", "Services", Services],
-  ["/solutions", "Solutions", Solutions],
-  ["/work", "Work", Work],
-  ["/about", "About", About],
-  ["/quote", "Request a quote", Quote],
-];
+const Services = lazy(() => import("./pages/Services.jsx"));
+const ServiceDetail = lazy(() => import("./pages/Services.jsx").then(({ ServiceDetail }) => ({ default: ServiceDetail })));
+const Solutions = lazy(() => import("./pages/Solutions.jsx"));
+const Work = lazy(() => import("./pages/Work.jsx"));
+const CaseStudy = lazy(() => import("./pages/Work.jsx").then(({ CaseStudy }) => ({ default: CaseStudy })));
+const About = lazy(() => import("./pages/About.jsx"));
+const Quote = lazy(() => import("./pages/Quote.jsx"));
+const Privacy = lazy(() => import("./pages/Privacy.jsx"));
 
-function Brand() {
+function CurrentPage({ main, lastLocation }) {
+  const { pathname, hash, search } = useLocation();
+
+  useLayoutEffect(() => {
+    const { title, description, noindex } = getPageMeta(pathname);
+    document.title = title;
+    document.querySelector('meta[name="description"]').content = description;
+    document.querySelector('meta[name="robots"]').content = noindex ? "noindex" : "index, follow";
+
+    const address = pathname + search + hash;
+    const previous = lastLocation.current;
+    lastLocation.current = address;
+    const anchor = hash && document.getElementById(hash.slice(1));
+    if (anchor) {
+      anchor.tabIndex = -1;
+      anchor.focus({ preventScroll: true });
+      anchor.scrollIntoView();
+    } else if (previous !== null && previous !== address) {
+      window.scrollTo(0, 0);
+      main.current.focus({ preventScroll: true });
+    }
+  }, [pathname, hash, search, main, lastLocation]);
+
   return (
-    <Link className="brand" to="/">
-      <span className="mark" aria-hidden="true"><i>N</i><i>D</i></span>
-      <span>Nasr <strong>Digital</strong></span>
-    </Link>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/services" element={<Services />} />
+      <Route path="/services/:serviceId" element={<ServiceDetail />} />
+      <Route path="/solutions" element={<Solutions />} />
+      <Route path="/work" element={<Work />} />
+      <Route path="/work/:projectId" element={<CaseStudy />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/quote" element={<Quote />} />
+      <Route path="/contact" element={<Quote />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
 
 export default function App() {
   const { pathname } = useLocation();
   const main = useRef(null);
-  const previousPath = useRef(pathname);
+  const lastLocation = useRef(null);
+  const isInquiry = pathname === "/quote" || pathname === "/contact";
+  const service = services.find(({ id }) => pathname === `/services/${id}`);
 
-  useEffect(() => {
-    const title = pages.find(([path]) => path === pathname)?.[1] ?? "Page not found";
-    document.title = title === "Home" ? "Nasr Digital | Websites & business software" : title + " | Nasr Digital";
-    if (previousPath.current !== pathname) {
-      window.scrollTo(0, 0);
-      main.current.focus({ preventScroll: true });
-      previousPath.current = pathname;
-    }
-  }, [pathname]);
+  function skipToMain() {
+    main.current.focus({ preventScroll: true });
+    main.current.scrollIntoView();
+  }
 
   return (
     <>
-      <button className="skip" onClick={() => main.current.focus()}>Skip to content</button>
-      <header className="site-header">
-        <div className="wrap header-inner">
-          <Brand />
-          <nav aria-label="Main navigation">
-            {pages.map(([path, title]) => (
-              <NavLink key={path} to={path} end className={path === "/quote" ? "nav-quote" : undefined}>{title}</NavLink>
-            ))}
-          </nav>
-        </div>
-      </header>
+      <button className="skip" type="button" onClick={skipToMain}>Skip to content</button>
+      <Header />
       <main id="main" ref={main} tabIndex={-1}>
-        <Routes>
-          {pages.map(([path, , Page]) => <Route key={path} path={path} element={<Page />} />)}
-          <Route path="/contact" element={<Quote />} />
-          <Route path="*" element={<section className="wrap section"><h1>Page not found</h1><Link to="/">Back to the homepage</Link></section>} />
-        </Routes>
+        <Suspense fallback={<p className="wrap section" role="status">Loading page…</p>}>
+          <CurrentPage main={main} lastLocation={lastLocation} />
+        </Suspense>
+        {!isInquiry && <a className="floating-contact" href={whatsappLink(service?.topic)}
+          aria-label={service ? `Ask about ${service.name} on WhatsApp` : "Chat with Nasr Digital on WhatsApp"}>
+          <Icon name="chat" size={23} />
+        </a>}
       </main>
-      <footer className="site-footer">
-        <div className="wrap footer-inner">
-          <Brand />
-          <FooterContacts />
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }

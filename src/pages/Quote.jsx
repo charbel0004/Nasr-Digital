@@ -1,165 +1,204 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import emailjs from "@emailjs/browser";
-import { quoteTypes } from "../data/services.js";
-
-import { contactEmail, whatsappUrl } from "../data/contact.js";
+import { Link, useSearchParams } from "react-router-dom";
+import { contactEmail } from "../data/contact.js";
+import { quoteTypes, services } from "../data/services.js";
+import { emailFallback, emptyBrief, getBriefEntries, sendInquiry, validateInquiry } from "../utils/inquiry.js";
+import Field from "../components/forms/Field.jsx";
 import ProjectFaq from "../components/ProjectFaq.jsx";
-const steps = ["Project type", "Project details", "Review & send"];
-const timelines = ["Flexible", "Within a month", "In 1–3 months", "Specific date"];
+import { WhatsAppLink } from "../components/ui/Actions.jsx";
+import { PageIntro } from "../components/ui/Headings.jsx";
+import Icon from "../components/ui/Icon.jsx";
 
-function createBrief({ service, goal, timeline, date }) {
-  return [
-    "Nasr Digital project inquiry",
-    "Project type: " + service,
-    "Timeline: " + (timeline === "Specific date" ? date : timeline || "Flexible"),
-    "",
-    goal.trim(),
-  ].join("\n");
-}
+const steps = ["Project type", "Requirements", "Contact & review"];
+const stepTitles = ["What are you looking for?", "What does your project need?", "How should we reach you?"];
+const timelines = ["Flexible", "Within a month", "In 1–3 months", "Specific date"];
+const budgets = ["Under USD 1,000", "USD 1,000–3,000", "USD 3,000–7,500", "USD 7,500+", "Help me estimate"];
 
 export default function Quote() {
   const [search] = useSearchParams();
-  const preselected = quoteTypes.find(({ id }) => id === search.get("service"));
+  const requested = quoteTypes.find(({ id }) => id === search.get("service"))?.id ?? "";
   return (
     <>
-      <QuoteBuilder key={preselected?.id ?? "blank"} defaultService={preselected?.id ?? ""} />
-      <ProjectFaq />
+      <PageIntro label="Start a project" title="Tell us what you’re building.">
+        Share a few details about your business and what you want to achieve. We’ll use your brief to discuss requirements and prepare a quote.
+      </PageIntro>
+      <QuoteBuilder key={requested} defaultService={requested} />
+      <div className="surface"><ProjectFaq /></div>
     </>
+  );
+}
+
+function OfferOptions({ values, change, error }) {
+  return (
+    <fieldset className="quote-options" aria-describedby={error ? "service-error" : undefined}>
+      <legend className="sr-only">Project type (required)</legend>
+      {quoteTypes.map(({ id, name }) => (
+        <label className="quote-option" key={id}>
+          <input type="radio" name="service" value={id} checked={values.service === id} onChange={change}
+            required aria-invalid={error ? true : undefined} aria-describedby={error ? "service-error" : undefined} />
+          <Icon name={id === "other" ? "chat" : id} size={19} />
+          <span>{name}</span>
+        </label>
+      ))}
+      {error && <p className="field-error" id="service-error">{error}</p>}
+    </fieldset>
+  );
+}
+
+function Review({ values }) {
+  return (
+    <section className="review" aria-labelledby="review-title">
+      <h3 id="review-title">Review your project brief</h3>
+      <dl>{getBriefEntries(values, true).map(([label, value]) => (
+        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+      ))}</dl>
+      <p>Your inquiry will be sent via EmailJS. <Link to="/privacy">Read the privacy notice</Link>.</p>
+    </section>
   );
 }
 
 function QuoteBuilder({ defaultService }) {
   const [step, setStep] = useState(0);
-  const [service, setService] = useState(defaultService);
-  const [goal, setGoal] = useState("");
-  const [timeline, setTimeline] = useState("Flexible");
-  const [date, setDate] = useState("");
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
+  const [values, setValues] = useState({ ...emptyBrief, service: defaultService });
+  const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
-  const stepTitle = useRef(null);
-  const moveFocus = useRef(false);
-  const serviceName = quoteTypes.find(({ id }) => id === service)?.name ?? "";
-  const brief = createBrief({ service: serviceName, goal, timeline, date });
-  const fallback = "mailto:" + contactEmail + "?subject=" + encodeURIComponent("Nasr Digital quote request") + "&body=" + encodeURIComponent(brief + "\n\n" + name + "\n" + address);
+  const title = useRef(null);
+  const sendError = useRef(null);
+  const focusTarget = useRef(null);
+  const sending = useRef(false);
+  const form = useRef(null);
+  const topic = services.find(({ id }) => id === values.service)?.topic;
+  const fallback = emailFallback(values);
 
   useEffect(() => {
-    if (moveFocus.current) {
-      stepTitle.current?.focus();
-      moveFocus.current = false;
-    }
-  }, [step, status]);
+    if (!focusTarget.current) return;
+    const control = focusTarget.current === "send-error"
+      ? sendError.current
+      : form.current?.querySelector(`[name="${focusTarget.current}"]`);
+    (control ?? title.current)?.focus();
+    focusTarget.current = null;
+  }, [step, status, errors]);
 
-  function goTo(nextStep) {
-    moveFocus.current = true;
-    setStep(nextStep);
+  function change(event) {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: undefined }));
+  }
+
+  function goTo(next) {
+    focusTarget.current = "heading";
+    setErrors({});
     setStatus("idle");
+    setStep(next);
   }
 
   async function submit(event) {
     event.preventDefault();
-    if (status === "sending" || status === "sent") return;
+    if (sending.current || status === "sent") return;
+    const issue = validateInquiry(step, values, event.currentTarget.elements);
+    const first = Object.keys(issue)[0];
+    if (first) {
+      focusTarget.current = first;
+      setErrors(issue);
+      return;
+    }
     if (step < steps.length - 1) {
       goTo(step + 1);
       return;
     }
 
+    if (event.currentTarget.elements.company_website_check.value) {
+      focusTarget.current = "heading";
+      setStatus("sent");
+      return;
+    }
+
+    sending.current = true;
     setStatus("sending");
     try {
-      await emailjs.send(
-        "service_o9ob5a4",
-        "template_mjhkmyb",
-        { user_name: name.trim(), user_email: address.trim(), message: brief },
-        { publicKey: "L0HRVYHcbrnwzYxMT" },
-      );
-      moveFocus.current = true;
+      await sendInquiry(values);
+      focusTarget.current = "heading";
       setStatus("sent");
     } catch {
+      focusTarget.current = "send-error";
       setStatus("error");
+    } finally {
+      sending.current = false;
     }
   }
 
+  function field(name, label, options = {}) {
+    return <Field name={name} label={label} value={values[name]} error={errors[name]} onChange={change} {...options} />;
+  }
+
   return (
-    <section className="wrap quote-page">
-      <div className="quote-intro">
-        <h1>Tell us what you’re building.</h1>
-        <p>Put together a short brief for your quote, or <a href={whatsappUrl}>talk it through on WhatsApp</a>.</p>
-      </div>
+    <section className="wrap section quote-layout" aria-label="Project inquiry">
       {status === "sent" ? (
-        <div className="quote-panel">
-          <h2 ref={stepTitle} tabIndex={-1}>Your brief was sent.</h2>
-          <p>Nasr Digital will reply to <strong>{address}</strong> about your project.</p>
+        <div className="quote-panel confirmation">
+          <span className="icon-tile"><Icon name="check" size={24} /></span>
+          <h2 ref={title} tabIndex={-1}>Your inquiry was sent.</h2>
+          <p>Nasr Digital will review your brief and follow up using your preferred contact method.</p>
+          <Link className="text-link" to="/work">Explore selected work <Icon name="up" size={15} /></Link>
         </div>
       ) : (
-        <div className="quote-layout">
-          <form className="quote-panel" onSubmit={submit}>
-            <ol className="quote-progress" aria-label="Quote steps">
-              {steps.map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined}>{label}</li>)}
-            </ol>
-            <div className="quote-step" key={step}>
-              {step === 0 && (
-                <>
-                  <h2 ref={stepTitle} tabIndex={-1}>What are you looking for?</h2>
-                  <fieldset className="quote-options" aria-label="Project type">
-                    {quoteTypes.map(({ id, name: title, description }) => (
-                      <label className="quote-option" key={id}>
-                        <input type="radio" name="service" value={id} checked={service === id} onChange={() => setService(id)} required />
-                        <span><strong>{title}</strong><small>{description}</small></span>
-                      </label>
-                    ))}
-                  </fieldset>
-                </>
-              )}
-              {step === 1 && (
-                <>
-                  <h2 ref={stepTitle} tabIndex={-1}>What should the project do?</h2>
-                  <label className="field">Your goal
-                    <textarea required rows={5} maxLength={2500} value={goal} onChange={(event) => setGoal(event.target.value)} placeholder="Tell us what you want to improve and how you handle it today." />
-                  </label>
-                  <label className="field">Timeline
-                    <select value={timeline} onChange={(event) => setTimeline(event.target.value)}>
-                      {timelines.map((option) => <option key={option}>{option}</option>)}
-                    </select>
-                  </label>
-                  {timeline === "Specific date" && (
-                    <label className="field">Target date
-                      <input type="date" required value={date} onChange={(event) => setDate(event.target.value)} />
-                    </label>
-                  )}
-                </>
-              )}
-              {step === 2 && (
-                <>
-                  <h2 ref={stepTitle} tabIndex={-1}>Where should we reply?</h2>
-                  <label className="field">Your name
-                    <input autoComplete="name" required maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
-                  </label>
-                  <label className="field">Your email
-                    <input type="email" autoComplete="email" required maxLength={254} value={address} onChange={(event) => setAddress(event.target.value)} />
-                  </label>
-                </>
-              )}
-            </div>
-            <div className="actions">
-              {step > 0 && <button className="secondary" type="button" onClick={() => goTo(step - 1)} disabled={status === "sending"}>Back</button>}
-              <button className="button" type="submit" disabled={status === "sending" || (step === 1 && !goal.trim())}>
-                {status === "sending" ? "Sending…" : step === 2 ? "Send quote request" : "Continue"}
-              </button>
-            </div>
-            {status === "error" && <p className="send-error" role="alert">Your brief couldn’t be sent. Try again or <a href={fallback}>open it in your email app</a>.</p>}
-          </form>
-          <aside className="brief" aria-labelledby="brief-title">
-            <h2 id="brief-title">Your brief</h2>
-            <dl>
-              <dt>Project type</dt><dd>{serviceName || "Choose a project type"}</dd>
-              <dt>Timeline</dt><dd>{timeline === "Specific date" ? date || "Choose a date" : timeline}</dd>
-              <dt>Goal</dt><dd className="brief-goal">{goal.trim() || "Describe your goal in the next step"}</dd>
-            </dl>
-            <a href={fallback}>Email this brief directly ↗</a>
-          </aside>
-        </div>
+        <form className="quote-panel" ref={form} onSubmit={submit} noValidate aria-busy={status === "sending"}>
+          <ol className="quote-progress" aria-label="Inquiry progress">
+            {steps.map((label, index) => (
+              <li key={label} aria-current={step === index ? "step" : undefined} data-complete={index < step || undefined}>
+                <span aria-hidden="true">{index + 1}</span>{label}
+                {index < step && <span className="sr-only">, completed</span>}
+              </li>
+            ))}
+          </ol>
+          <h2 ref={title} tabIndex={-1}>{stepTitles[step]}</h2>
+          <div className="honeypot" aria-hidden="true">
+            <label>Leave this field blank<input tabIndex={-1} autoComplete="off" name="company_website_check" /></label>
+          </div>
+          <fieldset className="step-fields" disabled={status === "sending"}>
+            <legend className="sr-only">{steps[step]}</legend>
+            {step === 0 && <OfferOptions values={values} change={change} error={errors.service} />}
+            {step === 1 && (
+              <div className="form-grid">
+                {field("company", "Business or company name", { required: true, autoComplete: "organization", maxLength: 120 })}
+                {field("objective", "Primary business objective", { required: true, maxLength: 200, placeholder: "e.g. Make it easier to book a service" })}
+                {field("description", "Project description", { required: true, as: "textarea", className: "description-input", rows: 5, maxLength: 2500, placeholder: "What would you like to build or improve?" })}
+                {field("timeline", "Expected timeline", { required: true, as: "select", children: timelines.map((option) => <option key={option}>{option}</option>) })}
+                {values.timeline === "Specific date" && field("date", "Target date", { required: true, type: "date" })}
+                {field("budget", "Estimated budget range", { as: "select", children: <><option value="">Select a range</option>{budgets.map((option) => <option key={option}>{option}</option>)}</> })}
+                {field("website", "Existing website URL", { type: "url", autoComplete: "url", maxLength: 300, placeholder: "https://example.com" })}
+              </div>
+            )}
+            {step === 2 && (
+              <>
+                <div className="form-grid">
+                  {field("name", "Full name", { required: true, autoComplete: "name", maxLength: 120 })}
+                  {field("email", "Email address", { required: true, type: "email", autoComplete: "email", maxLength: 254 })}
+                  {field("phone", "Phone or WhatsApp number", { required: values.preference === "WhatsApp", type: "tel", autoComplete: "tel", maxLength: 35 })}
+                  {field("preference", "Preferred contact method", { required: true, as: "select", children: <><option>Email</option><option>WhatsApp</option></> })}
+                </div>
+                <Review values={values} />
+              </>
+            )}
+          </fieldset>
+          <div className="actions">
+            {step > 0 && <button type="button" className="button button-outline" onClick={() => goTo(step - 1)} disabled={status === "sending"}>Back</button>}
+            <button type="submit" className="button button-primary" disabled={status === "sending"}>
+              {status === "sending" ? "Sending…" : step === 2 ? "Send project inquiry" : "Continue"} <Icon name="arrow" size={17} />
+            </button>
+          </div>
+          {status === "sending" && <p className="sr-only" role="status">Sending your project inquiry.</p>}
+          {status === "error" && <p ref={sendError} tabIndex={-1} className="field-error send-error" role="alert">Your inquiry couldn’t be sent. Try again or <a href={fallback}>email your brief directly</a>.</p>}
+        </form>
       )}
+      <aside className="quote-aside" aria-labelledby="contact-options">
+        <span className="icon-tile"><Icon name="chat" size={23} /></span>
+        <h2 id="contact-options">Prefer to talk it through?</h2>
+        <p>Share what you’re working on and we can discuss where to start.</p>
+        <WhatsAppLink topic={topic} />
+        <a className="text-link" href={status === "sent" ? "mailto:" + contactEmail : fallback}>
+          {status === "sent" ? "Email Nasr Digital" : "Email this brief directly"} <Icon name="up" size={15} />
+        </a>
+      </aside>
     </section>
   );
 }
