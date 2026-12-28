@@ -1,8 +1,23 @@
 .site-header { position: sticky; z-index: 20; top: 0; border-bottom: 1px solid #26354e; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.1rem; min-height: var(--header-size); }
-.brand { display: inline-flex; align-items: center; gap: .65rem; white-space: nowrap; color: inherit; font: 740 1.2rem/1 var(--heading-font); letter-spacing: -.045em; text-decoration: none; }
-.brand strong { color: #8acbff; }
-.brand img { display: block; flex: none; }
+.brand { display: inline-flex; align-items: center; gap: .7rem; white-space: nowrap; color: inherit; font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+.brand strong, .brand-mark i:last-child { color: #70adff; }
+.brand-mark {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: 2.65rem;
+  height: 2.25rem;
+  padding-right: .17em;
+  border: 1px solid #ffffff30;
+  border-radius: .4rem;
+  background: #0d1c37;
+  color: white;
+  letter-spacing: -.17em;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
 #site-nav { display: flex; align-items: center; gap: clamp(.7rem, 2.3vw, 2rem); }
 #site-nav > a:not(.button) { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; color: #d0daea; text-decoration: none; font-size: .89rem; font-weight: 650; white-space: nowrap; }
 #site-nav > a:not(.button):is(:hover, [aria-current]) { color: white; }
