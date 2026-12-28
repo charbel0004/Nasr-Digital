@@ -23,7 +23,7 @@ export default function Footer() {
             <h2>Explore</h2>
             <ul className="footer-list">
               {navigation.map(({ to, label }) => <li key={to}><Link to={to}>{label}</Link></li>)}
-              <li><Link to="/quote">Start a Project</Link></li>
+              <li><Link to="/faq">Project FAQ</Link></li>
             </ul>
           </div>
           <div><h2>Get in touch</h2><FooterContacts /></div>

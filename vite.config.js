@@ -17,7 +17,7 @@ function productionMetadata(siteUrl) {
     telephone: whatsappNumber,
     address: { "@type": "PostalAddress", addressCountry: "LB" },
     areaServed: [location, "Worldwide"],
-    ...(siteUrl ? { url: siteUrl, logo: new URL("favicon.svg", siteUrl).href } : {}),
+    ...(siteUrl ? { url: siteUrl, logo: new URL("favicon.png", siteUrl).href } : {}),
   };
 
   return {

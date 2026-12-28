@@ -1,8 +1,6 @@
 .quote-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, .75fr); align-items: start; gap: 1.3rem clamp(1.5rem, 4vw, 3rem); }
-.quote-panel, .quote-aside { border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1.05rem, 3vw, 2rem); }
-.quote-panel { box-shadow: var(--shadow); }
+.quote-panel, .quote-aside { background: var(--glass); box-shadow: var(--shadow); border: 1px solid var(--glass-border); border-radius: var(--radius); padding: clamp(1.05rem, 3vw, 2rem); }
 .quote-panel h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
-.quote-aside { background: var(--wash); }
 .quote-aside h2 { font-size: 1.35rem; margin-top: .85rem; }
 .quote-aside p { margin: .65rem 0 1rem; }
 .quote-aside > .text-link { display: flex; width: fit-content; margin-top: .35rem; }
