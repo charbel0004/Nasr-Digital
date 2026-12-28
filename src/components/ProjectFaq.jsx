@@ -1,5 +1,4 @@
-import { whatsappLink } from "../data/contact.js";
-import Icon from "./ui/Icon.jsx";
+import { QuoteLink, WhatsAppLink } from "./ui/Actions.jsx";
 
 const questions = [
   ["How much does a website cost?", "The quote depends on scope, the content you already have, and features such as booking, checkout, or integrations. Share your priorities and budget range if you have one so we can discuss a suitable first version."],
@@ -12,17 +11,13 @@ const questions = [
 
 export default function ProjectFaq() {
   return (
-    <section className="wrap section faq" aria-labelledby="project-faq">
-      <div>
-        <p className="eyebrow">FAQ</p>
-        <h2 id="project-faq">Before you get started.</h2>
-        <a className="text-link" href={whatsappLink("a question about a project")}>Ask us on WhatsApp <Icon name="up" size={15} /></a>
-      </div>
-      <div className="faq-questions">
+    <section className="wrap section faq" aria-label="Project questions and answers">
+      <div className="faq-questions glass-panel">
         {questions.map(([question, answer]) => (
-          <details key={question}><summary>{question}</summary><p>{answer}</p></details>
+          <details key={question} name="project-questions"><summary>{question}</summary><p>{answer}</p></details>
         ))}
       </div>
+      <div className="actions"><QuoteLink /><WhatsAppLink topic="a question about a project" /></div>
     </section>
   );
 }

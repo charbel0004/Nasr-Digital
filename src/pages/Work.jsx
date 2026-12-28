@@ -3,7 +3,7 @@ import { projects } from "../data/projects.js";
 import { PageIntro } from "../components/ui/Headings.jsx";
 import { TextLink } from "../components/ui/Actions.jsx";
 import { InterfaceMockup } from "../components/ui/Mockups.jsx";
-import { ProjectCard } from "../components/sections/WorkPreview.jsx";
+import ProjectCard from "../components/sections/ProjectCard.jsx";
 import ProjectPrompt from "../components/sections/ProjectPrompt.jsx";
 import NotFound from "./NotFound.jsx";
 
@@ -14,7 +14,7 @@ export default function Work() {
         Explore applications Charbel Nasr built during professional employment, from self-service portals to internal support tools.
       </PageIntro>
       <section className="wrap section" aria-label="Selected case studies">
-        <div className="project-grid">{projects.map((project) => <ProjectCard key={project.id} project={project} heading="h2" />)}</div>
+        <div className="project-grid">{projects.map((project) => <ProjectCard key={project.id} project={project} />)}</div>
       </section>
       <ProjectPrompt service="software" topic="custom business software" title="Have a similar workflow in mind?" />
     </>
@@ -30,9 +30,9 @@ export function CaseStudy() {
   return (
     <>
       <PageIntro label={kind} title={title}>{overview}</PageIntro>
-      <div className="wrap section case-layout">
+      <div className="wrap section detail-layout">
         <TextLink to="/work">All case studies</TextLink>
-        <div className="case-grid">
+        <div className="case-grid glass-panel">
           <div>
             <p className="eyebrow">{area}</p>
             {kind === "Professional experience" && <p>Charbel Nasr contributed to this project during professional employment.</p>}

@@ -198,6 +198,7 @@ function QuoteBuilder({ defaultService }) {
         <a className="text-link" href={status === "sent" ? "mailto:" + contactEmail : fallback}>
           {status === "sent" ? "Email Nasr Digital" : "Email this brief directly"} <Icon name="up" size={15} />
         </a>
+        <Link className="text-link" to="/faq">Read the project FAQ <Icon name="up" size={15} /></Link>
       </aside>
     </section>
   );

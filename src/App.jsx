@@ -12,6 +12,8 @@ import Icon from "./components/ui/Icon.jsx";
 const Services = lazy(() => import("./pages/Services.jsx"));
 const ServiceDetail = lazy(() => import("./pages/Services.jsx").then(({ ServiceDetail }) => ({ default: ServiceDetail })));
 const Solutions = lazy(() => import("./pages/Solutions.jsx"));
+const SolutionDetail = lazy(() => import("./pages/Solutions.jsx").then(({ SolutionDetail }) => ({ default: SolutionDetail })));
+const Faq = lazy(() => import("./pages/Faq.jsx"));
 const Work = lazy(() => import("./pages/Work.jsx"));
 const CaseStudy = lazy(() => import("./pages/Work.jsx").then(({ CaseStudy }) => ({ default: CaseStudy })));
 const About = lazy(() => import("./pages/About.jsx"));
@@ -42,11 +44,13 @@ function CurrentPage({ main, lastLocation }) {
   }, [pathname, hash, search, main, lastLocation]);
 
   return (
-    <Routes>
+    <Routes key={pathname}>
       <Route path="/" element={<Home />} />
       <Route path="/services" element={<Services />} />
       <Route path="/services/:serviceId" element={<ServiceDetail />} />
       <Route path="/solutions" element={<Solutions />} />
+      <Route path="/solutions/:solutionId" element={<SolutionDetail />} />
+      <Route path="/faq" element={<Faq />} />
       <Route path="/work" element={<Work />} />
       <Route path="/work/:projectId" element={<CaseStudy />} />
       <Route path="/about" element={<About />} />
