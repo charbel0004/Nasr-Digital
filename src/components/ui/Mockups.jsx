@@ -94,7 +94,39 @@ export function HeroMockup() {
   );
 }
 
+const studentHubAreas = [
+  ["websites", "Courses & syllabi", "Academic portal"],
+  ["dashboards", "Grades & GPA", "Academic progress"],
+  ["calendar", "Academic calendar", "Dates and events"],
+  ["software", "Forms & payments", "Requests and decisions"],
+];
+
 export function InterfaceMockup({ type }) {
+  if (type === "student-hub") {
+    return (
+      <figure className="interface-figure">
+        <div className="interface-stage" role="img"
+          aria-label="Illustration of Student Hub showing courses and syllabi, grades and GPA, the academic calendar, and forms and payments">
+          <div className="mock-window" aria-hidden="true">
+            <BrowserBar name="Student Hub" />
+            <div className="project-ui">
+              <div className="mock-topline"><b>Student Hub</b></div>
+              <div className="hub-preview-grid">
+                {studentHubAreas.map(([icon, title, detail]) => (
+                  <div key={title}>
+                    <Icon name={icon} />
+                    <b>{title}</b>
+                    <small>{detail}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Illustrative interface</figcaption>
+      </figure>
+    );
+  }
   if (type === "dashboard") {
     return (
       <figure className="interface-figure">
