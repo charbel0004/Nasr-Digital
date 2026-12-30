@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { projects } from "../data/projects.js";
 import { PageIntro } from "../components/ui/Headings.jsx";
-import { TextLink } from "../components/ui/Actions.jsx";
+import { ButtonLink, TextLink } from "../components/ui/Actions.jsx";
 import { InterfaceMockup } from "../components/ui/Mockups.jsx";
 import ProjectCard from "../components/sections/ProjectCard.jsx";
 import ProjectPrompt from "../components/sections/ProjectPrompt.jsx";
@@ -11,7 +11,7 @@ export default function Work() {
   return (
     <>
       <PageIntro label="Our work" title="Selected development work.">
-        Explore applications Charbel Nasr built during professional employment, from self-service portals to internal support tools.
+        See what Charbel Nasr built during professional employment, how each application works, and what it helps people do.
       </PageIntro>
       <section className="wrap section" aria-label="Selected case studies">
         <div className="project-grid">{projects.map((project) => <ProjectCard key={project.id} project={project} />)}</div>
@@ -26,24 +26,65 @@ export function CaseStudy() {
   const project = projects.find(({ id }) => id === projectId);
   if (!project) return <NotFound />;
 
-  const { title, kind, area, overview, challenge, solution, features, contribution, outcome, stack, visual } = project;
+  const { title, kind, area, overview, challenge, contribution, workflow, capabilities, outcome, benefits, stack, visual, publicUrl } = project;
+  const items = capabilities ?? workflow;
+  const ItemList = capabilities ? "ul" : "ol";
   return (
     <>
       <PageIntro label={kind} title={title}>{overview}</PageIntro>
       <div className="wrap section detail-layout">
-        <TextLink to="/work">All case studies</TextLink>
-        <div className="case-grid glass-panel">
-          <div>
-            <p className="eyebrow">{area}</p>
-            {kind === "Professional experience" && <p>Charbel Nasr contributed to this project during professional employment.</p>}
-            <h2>The challenge</h2><p>{challenge}</p>
-            <h2>The solution</h2><p>{solution}</p>
-            <h2>Key functionality</h2><ul>{features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-            <h2>Development contribution</h2><p>{contribution}</p>
-            <h2>What the workflow enabled</h2><p>{outcome}</p>
-            {stack?.length > 0 && <><h2>Technology</h2><p>{stack.join(", ")}</p></>}
+        <div className="case-links">
+          <TextLink to="/work">All case studies</TextLink>
+          {publicUrl && <ButtonLink to={publicUrl} variant="outline" icon="up">View live application</ButtonLink>}
+        </div>
+        <div className="case-study glass-panel">
+          <div className="case-grid">
+            <div className="case-context">
+              <section aria-labelledby="case-challenge">
+                <h2 id="case-challenge">The challenge</h2>
+                <p>{challenge}</p>
+              </section>
+              <section aria-labelledby="case-contribution">
+                <h2 id="case-contribution">What Charbel built</h2>
+                <p>{contribution}</p>
+              </section>
+            </div>
+            <div>
+              <p className="case-area">{area}</p>
+              <InterfaceMockup type={visual} />
+            </div>
           </div>
-          <InterfaceMockup type={visual} />
+          <section className="case-workflow" aria-labelledby="case-workflow">
+            <h2 id="case-workflow">{capabilities ? `What ${title} does` : "How it works"}</h2>
+            <ItemList>
+              {items.map(({ title, description }) => (
+                <li key={title}>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ItemList>
+          </section>
+          <section className="case-outcome" aria-labelledby="case-outcome">
+            <h2 id="case-outcome">What it made possible</h2>
+            <p>{outcome}</p>
+            {benefits?.length > 0 && (
+              <dl className="case-benefits">
+                {benefits.map(({ audience, description }) => (
+                  <div key={audience}>
+                    <dt>{audience}</dt>
+                    <dd>{description}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+          {stack?.length > 0 && (
+            <section className="case-technology" aria-labelledby="case-technology">
+              <h2 id="case-technology">Technology</h2>
+              <p>{stack.join(", ")}</p>
+            </section>
+          )}
         </div>
       </div>
       <ProjectPrompt service="software" topic="a similar business workflow" title="Have a similar workflow in mind?" />

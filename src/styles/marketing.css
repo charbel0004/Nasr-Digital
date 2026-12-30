@@ -83,6 +83,8 @@
 .project-category { color: var(--blue); font-size: .76rem; font-weight: 750; }
 .project-category span { color: var(--slate); margin-inline: .25rem; }
 .project-card h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); margin: .5rem 0 .65rem; }
+.project-contribution { margin-top: .7rem; }
+.project-contribution strong { display: block; color: var(--ink); font-size: .88rem; }
 .project-card .text-link { margin-top: .45rem; }
 
 .case-grid, .service-overview, .solution-overview, .founder {
@@ -92,9 +94,36 @@
   align-items: start;
 }
 .detail-layout > .glass-panel { margin-top: .8rem; padding: clamp(1.1rem, 3.5vw, 2.5rem); }
-.case-grid h2, .prose h2 { margin: 1.35rem 0 .45rem; font-size: clamp(1.32rem, 2.25vw, 1.85rem); }
-.case-grid ul { padding-left: 1.25rem; }
-.case-grid p + p { margin-top: .45rem; }
+.prose h2 { margin: 1.35rem 0 .45rem; font-size: clamp(1.32rem, 2.25vw, 1.85rem); }
+.case-links { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .65rem 1rem; }
+.case-study h2 { margin-bottom: .55rem; font-size: clamp(1.32rem, 2.25vw, 1.85rem); }
+.case-study p { max-width: 66ch; }
+.case-context { display: grid; gap: 1.4rem; align-self: center; }
+.case-area { margin-bottom: .5rem; color: var(--blue); font-size: .84rem; font-weight: 740; }
+.case-workflow, .case-outcome, .case-technology { margin-top: clamp(1.5rem, 4vw, 2.5rem); }
+.case-workflow :is(ol, ul) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem;
+  margin: .85rem 0 0;
+  padding: 0;
+  list-style-position: inside;
+}
+.case-workflow ul { list-style: none; }
+.case-workflow li, .case-outcome {
+  padding: clamp(.95rem, 2vw, 1.35rem);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: #edf5ffb0;
+}
+.case-workflow li::marker { color: var(--blue); font-size: .85rem; font-weight: 800; }
+.case-workflow h3 { display: inline; font-size: 1.05rem; }
+.case-workflow li p { margin-top: .45rem; font-size: .92rem; }
+.case-outcome { border-inline-start: 3px solid var(--accent); }
+.case-benefits { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1rem; margin: 1rem 0 0; }
+.case-benefits > div { border-top: 1px solid var(--line); padding-top: .75rem; }
+.case-benefits dt { font-weight: 750; }
+.case-benefits dd { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; }
 .prose p { max-width: 68ch; overflow-wrap: anywhere; }
 .service-overview h2, .solution-overview h2 { font-size: clamp(1.6rem, 3vw, 2.35rem); margin: .7rem 0; }
 .service-overview h3, .solution-overview h3 { margin-top: .95rem; margin-bottom: .35rem; }
@@ -151,7 +180,8 @@
   .service-overview .interface-figure, .case-grid .interface-figure { max-width: 40rem; }
 }
 @media (max-width: 36rem) {
-  .catalog-grid, .project-grid, .founder { grid-template-columns: minmax(0, 1fr); }
+  .catalog-grid, .project-grid, .founder, .case-workflow :is(ol, ul) { grid-template-columns: minmax(0, 1fr); }
+  .case-benefits { grid-auto-flow: row; }
   .directory-card { padding: .9rem; }
   .directory-card > svg { top: 1rem; right: .8rem; }
   .directory-card p { font-size: .86rem; }

@@ -1,29 +1,99 @@
 export const projects = [
   {
     id: "admissions",
-    area: "Application management",
-    title: "Online admissions platform",
+    area: "University admissions",
+    title: "Admission Application",
     kind: "Professional experience",
     visual: "admissions",
-    overview: "An online application and review workflow for an educational institution.",
-    challenge: "Applicants needed a clear way to submit materials, while reviewers needed visibility into what was ready for assessment.",
-    solution: "A shared workflow brought applications, uploaded documents, and review status together.",
-    features: ["Application submission", "Document uploads", "Application review and status tracking"],
-    contribution: "Built application submission, document uploads, and review workflows.",
-    outcome: "Applicants can submit materials online, and reviewers can track progress in one place.",
+    publicUrl: "https://admissions.sgub.edu.lb/",
+    overview: "The online admissions portal for Saint George University of Beirut (SGUB). Prospective students use it to apply, submit supporting materials where required, and receive next steps by email.",
+    challenge: "Application requirements vary by program. Applicants need a clear place to start and submit their information, while the admissions team needs to review each application with its supporting materials and track its progress.",
+    contribution: "Charbel built the online application submission flow, document uploads, and staff review workflows for tracking applications as they move through admissions.",
+    workflow: [
+      {
+        title: "Create an applicant account",
+        description: "Applicants register with an email address and sign in to start. The portal also lets them resend a verification email or reset their password.",
+      },
+      {
+        title: "Complete the application",
+        description: "Applicants complete the online form and use their program’s guidance to prepare academic records, identity documents, and test results.",
+      },
+      {
+        title: "Provide supporting documents",
+        description: "The portal accepts uploads where the program requires them. For example, residency and fellowship applicants upload exam reports and payment receipts through the portal.",
+      },
+      {
+        title: "Review submissions",
+        description: "Admissions staff can review submitted application details alongside their documents and track each file through review.",
+      },
+      {
+        title: "Follow up by email",
+        description: "Applicants receive instructions and updates after submission. For programs that use interviews, the university contacts shortlisted applicants by email.",
+      },
+    ],
+    outcome: "The portal gives applicants an online starting point and connects the information they submit with the work the admissions team does to review it.",
+    benefits: [
+      {
+        audience: "Applicants",
+        description: "Create an account, submit an application, provide the files requested by the program, and know where to look for next steps.",
+      },
+      {
+        audience: "Admissions staff",
+        description: "Review the submitted information and supporting documents together, and keep track of where each file stands.",
+      },
+    ],
   },
   {
     id: "student-services",
-    area: "Self-service portal",
-    title: "Student services portal",
+    area: "University operations",
+    title: "Student Hub",
     kind: "Professional experience",
-    visual: "portal",
-    overview: "A signed-in workspace for student-facing services and staff review.",
-    challenge: "Users needed one place to find services and submit requests, with a corresponding view for staff to review them.",
-    solution: "A service portal connected request forms and staff review screens to sign-in and backend services.",
-    features: ["Account sign-in", "Service request forms", "Staff review screens"],
-    contribution: "Built request forms and review screens and integrated them with sign-in and backend services.",
-    outcome: "Users can access services and submit requests from one account.",
+    visual: "student-hub",
+    overview: "A university platform that brings academic records, course evaluations, registrar services, and financial requests into one place for students and staff.",
+    challenge: "Students need to move between academic information, campus tools, and university processes throughout a term. Faculty and staff also need different views of the same processes so they can review requests, record decisions, and manage access.",
+    contribution: "Charbel built Student Hub end to end, from the academic portal and student-facing forms to the staff review queues and admin dashboard. He connected the platform to university sign-in, student information records, and campus services.",
+    capabilities: [
+      {
+        title: "Academic portal",
+        description: "Students can review their academic profile, registered courses, credits, class schedule, syllabi, assessment results, GPA history, and progress against course learning outcomes.",
+      },
+      {
+        title: "Registrar forms",
+        description: "Students can submit and track requests for certificates and transcripts, reactivation, withdrawal, authorization, and changes to their major, minor, or emphasis.",
+      },
+      {
+        title: "Grade reviews",
+        description: "Students can request a review of an assessment and follow its status. Instructors and academic approvers have their own views for reviewing requests and recording decisions.",
+      },
+      {
+        title: "Deferred tuition payments",
+        description: "Eligible students can propose a payment schedule based on their outstanding balance and program deadlines, save a draft, and submit it for review. Staff can record recommendations and decisions, with approved applications available to Finance.",
+      },
+      {
+        title: "Evaluations and campus tools",
+        description: "Students can complete pre-course, post-course, and course evaluations, see academic dates and campus events, preview university email, and open Moodle, Teams, and IT support.",
+      },
+      {
+        title: "Administration",
+        description: "Administrators can manage users and permissions, review form activity, and configure settings for grade reviews and deferred payments.",
+      },
+    ],
+    outcome: "Student Hub gives students a single starting point for everyday academic tasks and gives university teams a way to handle requests that pass through several departments.",
+    benefits: [
+      {
+        audience: "Students",
+        description: "Check academic progress, complete evaluations, submit official requests, and revisit their status from one account.",
+      },
+      {
+        audience: "Faculty and staff",
+        description: "See the requests assigned to their role and record reviews or decisions alongside the relevant details and request history.",
+      },
+      {
+        audience: "University administrators",
+        description: "Manage access and update workflow settings, including program-specific payment rules, while monitoring activity from the dashboard.",
+      },
+    ],
+    stack: ["React", "TypeScript", "ASP.NET Core", "SQL Server"],
   },
   {
     id: "installments",
@@ -31,12 +101,24 @@ export const projects = [
     title: "Installment request module",
     kind: "Professional experience",
     visual: "installments",
-    overview: "A request and review module for proposed installment plans.",
-    challenge: "Applicants needed a way to propose payment schedules, while staff needed to assess dates and amounts consistently.",
-    solution: "A guided request captured proposed schedules, validated entries, and gave staff a place to record decisions.",
-    features: ["Payment schedule proposals", "Date and amount validation", "Request status and decision tracking"],
-    contribution: "Built the proposal workflow, validation, and staff review screens.",
-    outcome: "Applicants can track requests, and staff can review proposed schedules and record decisions.",
+    overview: "Applicants propose payment dates and amounts, and staff review the schedule and record a decision.",
+    challenge: "Applicants needed a way to propose installment schedules. Staff needed dates and amounts in a consistent format so they could assess the proposal and record their decision against the request.",
+    contribution: "Charbel built the proposal form and its date and amount validation, along with the staff screens for reviewing requests and recording decisions.",
+    workflow: [
+      {
+        title: "Propose a payment schedule",
+        description: "Applicants enter the amount and proposed date for each installment in a guided request form.",
+      },
+      {
+        title: "Check and submit the proposal",
+        description: "The form checks dates and amounts so applicants can correct invalid entries before submitting.",
+      },
+      {
+        title: "Review and record a decision",
+        description: "Staff review the proposed schedule and record their decision. Applicants can follow the status of their request.",
+      },
+    ],
+    outcome: "Staff can review the proposed dates and amounts together and keep the decision with the request. Applicants can check where the request stands.",
   },
   {
     id: "service-desk",
@@ -44,11 +126,23 @@ export const projects = [
     title: "Service desk",
     kind: "Professional experience",
     visual: "support",
-    overview: "An internal workspace for support tickets and reservations.",
-    challenge: "Staff needed a shared view of requests, including what had changed and what still needed attention.",
-    solution: "Support and reservation workflows came together in a shared workspace with live updates and email notifications.",
-    features: ["Support tickets", "Reservation requests", "Live updates and email notifications"],
-    contribution: "Built support-ticket and reservation workflows with live updates and email notifications.",
-    outcome: "Staff can manage requests in one workspace and see changes as they happen.",
+    overview: "Staff handle support tickets and reservations in one workspace with live updates and email notifications.",
+    challenge: "Staff needed a shared view of support tickets and reservation requests. They also needed to see what had changed and which requests still needed attention.",
+    contribution: "Charbel built the ticket and reservation workflows and added live updates in the workspace and email notifications for request activity.",
+    workflow: [
+      {
+        title: "Submit the right type of request",
+        description: "Users can raise a support ticket or submit a reservation request through the service desk.",
+      },
+      {
+        title: "Handle requests in one workspace",
+        description: "Staff can see both types of requests in the shared workspace and focus on those that still need attention.",
+      },
+      {
+        title: "Follow request activity",
+        description: "Live updates show changes in the workspace as they happen, and email notifications communicate request activity.",
+      },
+    ],
+    outcome: "Staff can manage tickets and reservations together and see changes as they happen.",
   },
 ];

@@ -70,6 +70,11 @@
 .project-rail svg { width: 4.6cqw; height: 4.6cqw; }
 .project-rail i { width: 29%; height: 1.2cqw; background: #b3c4da; border-radius: 3px; }
 .project-ui { padding: 3.6cqw 4cqw; }
+.hub-preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6cqw; }
+.hub-preview-grid > div { display: grid; gap: .65cqw; padding: 1.7cqw 2cqw; border: 1px solid #dce7f8; border-radius: 5px; background: #eef5ff; }
+.hub-preview-grid svg { width: 4cqw; height: 4cqw; color: var(--blue); }
+.hub-preview-grid b { font-size: 2.7cqw; line-height: 1.25; }
+.hub-preview-grid small { color: #4d6079; font-size: 2.2cqw; }
 .project-ui .mock-topline b { margin-top: .6cqw; font-size: 4.5cqw; }
 .mock-table { border: 1px solid #e1e9f3; background: white; border-radius: 5px; }
 .mock-table > div { display: grid; grid-template-columns: 1.45fr 1fr; gap: 2cqw; padding: 1.6cqw 2cqw; font-size: 2.45cqw; align-items: center; }
